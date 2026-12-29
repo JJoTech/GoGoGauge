@@ -1,0 +1,86 @@
+@font-face { font-family: GoGoNumber; src: url('../../app/assets/fonts/GoGoNumber.ttf'); font-display: swap; }
+@font-face { font-family: GoGoText; font-weight: 500; src: url('../../app/assets/fonts/GoGoText-Medium.ttf'); font-display: swap; }
+@font-face { font-family: GoGoText; font-weight: 700; src: url('../../app/assets/fonts/GoGoText-Bold.ttf'); font-display: swap; }
+
+/* main.ts replaces these with the chosen theme. */
+:root { --from: #ff9266; --to: #f2566f; --glow: #ffd0a1; --ink: #2a0713; --on-ink: #fff; --pad: max(5vw, 20px); }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; background: var(--to); }
+body { margin: 0; color: var(--ink); font: 500 18px/1.55 GoGoText, system-ui, sans-serif; overflow-x: clip; }
+h1, h2 { margin: 0; font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; text-wrap: balance; }
+h2 { font-size: clamp(32px, 4vw, 52px); }
+p { margin: 0; }
+a { color: inherit; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+/* The gradient, the moving trails and the grain stay put while the page scrolls over them. */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(circle farthest-side at 85% 10%, color-mix(in srgb, var(--glow) 34%, transparent), color-mix(in srgb, var(--glow) 24%, transparent) 33%, color-mix(in srgb, var(--glow) 6%, transparent) 67%, transparent), linear-gradient(160deg, var(--from), var(--to)); }
+.backdrop::after { content: ''; position: absolute; inset: 0; background: url('./grain.png') 0 0 / 128px; opacity: var(--grain, 0.22); }
+.backdrop i { position: absolute; left: 100%; background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--glow) 60%, transparent), color-mix(in srgb, var(--glow) 43%, transparent) 33%, color-mix(in srgb, var(--glow) 11%, transparent) 67%, transparent); }
+.backdrop i:nth-child(1) { top: 14%; width: 50%; height: 9px; }
+.backdrop i:nth-child(2) { top: 31%; width: 90%; height: 22px; }
+.backdrop i:nth-child(3) { top: 52%; width: 110%; height: 32px; }
+.backdrop i:nth-child(4) { top: 71%; width: 45%; height: 9px; }
+.backdrop i:nth-child(5) { top: 87%; width: 80%; height: 20px; }
+
+.glass { background: linear-gradient(160deg, color-mix(in srgb, var(--glow) 30%, transparent), color-mix(in srgb, var(--glow) 14%, transparent)); border: 1px solid color-mix(in srgb, var(--glow) 40%, transparent); border-radius: 36px; }
+.button { display: inline-flex; align-items: center; min-height: 58px; padding: 0 32px; border-radius: 29px; background: var(--ink); color: var(--on-ink); font-weight: 700; text-decoration: none; }
+.button:disabled { opacity: 0.6; cursor: default; }
+.quiet { background: color-mix(in srgb, var(--ink) 12%, transparent); color: inherit; }
+
+nav { padding: 20px var(--pad) 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; }
+nav span { display: flex; gap: 22px; }
+nav span a { line-height: 44px; text-decoration: none; }
+nav span a:hover { text-decoration: underline; }
+.logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 21px; letter-spacing: -0.03em; text-decoration: none; }
+
+.hero { min-height: calc(100svh - 64px); padding: 32px var(--pad) 64px; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: space-between; gap: 48px; }
+.pitch { flex: 1 1 320px; max-width: 580px; }
+h1 { font-size: clamp(48px, 6.4vw, 92px); letter-spacing: -0.045em; line-height: 0.98; }
+.pitch p { margin: 22px 0 30px; font-size: 20px; max-width: 440px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.link { min-height: 44px; margin-top: 8px; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; opacity: 0.8; }
+.link:disabled { text-decoration: none; cursor: default; }
+.pitch .steps { margin: 18px 0 0; font-size: 17px; }
+.pitch .steps:empty { display: none; }
+
+.speedo { flex: 0 1 560px; width: 100%; margin: 0 auto; padding: 24px; container-type: inline-size; }
+.signal { display: flex; align-items: center; gap: 9px; font-size: 16px; }
+.signal::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: 0.35; }
+.signal[data-live]::before { opacity: 1; }
+/* The digits' line boxes reach over the buttons below, so they must not take the taps. */
+.reading { pointer-events: none; position: relative; display: flex; justify-content: center; padding: 36px 0 40px; }
+#value { position: relative; display: flex; align-items: flex-end; font: 400 min(236px, 43cqw) / 0.73 GoGoNumber, sans-serif; }
+#value span { width: 0.5em; height: 0.73em; line-height: 0.69; text-align: center; }
+#value[data-waiting] span { height: 0.05em; margin: 0 0.05em 0.34em; width: 0.4em; border-radius: 99px; background: currentColor; opacity: 0.35; }
+/* Hangs off the number, so the number itself stays centred. */
+#unit { position: absolute; left: calc(50% + var(--digits) * min(236px, 43cqw) / 4 + 8px); bottom: 40px; font-weight: 700; font-size: clamp(15px, 5cqw, 26px); line-height: 0.75; opacity: 0.8; }
+.controls { display: flex; gap: 12px; }
+.start { flex: 1; justify-content: center; }
+.toggle { flex: none; width: 92px; height: 58px; border-radius: 16px; background: color-mix(in srgb, var(--ink) 12%, transparent); font-weight: 700; }
+.toggle:active { background: color-mix(in srgb, var(--ink) 24%, transparent); }
+.note { margin-top: 14px; font-size: 15px; line-height: 1.4; }
+.note:empty { display: none; }
+
+main { padding: 0 var(--pad); display: grid; gap: 20px; }
+main > section { padding: clamp(28px, 5vw, 64px); }
+.looks > p { margin: 14px 0 30px; max-width: 560px; }
+.themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 14px; }
+.themes button { font-size: 16px; line-height: 2.2; }
+.themes span { display: grid; place-items: center; height: 112px; border-radius: 22px; background: linear-gradient(160deg, var(--a), var(--b)); color: var(--c); font: 400 56px/1 GoGoNumber, sans-serif; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); }
+.themes [aria-checked='true'] { font-weight: 700; }
+.themes [aria-checked='true'] span { outline: 2px solid var(--ink); outline-offset: 3px; }
+.split { display: flex; flex-wrap: wrap; gap: 24px 64px; }
+.split > * { flex: 1 1 300px; }
+.split p + p { margin-top: 14px; }
+dl { margin: 22px 0 0; }
+dt { font-weight: 700; }
+dd { margin: 0 0 14px; }
+footer { padding: 36px var(--pad); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
+.missing { min-height: 100vh; align-content: center; justify-items: start; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

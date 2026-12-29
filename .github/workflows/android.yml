@@ -1,0 +1,112 @@
+# Builds an APK that installs directly on a phone. Pull requests get a test build, signed with the
+# project template's public debug key. When main has a version with no GitHub release yet, the APK is
+# signed with the release key from the production environment and published. The landing page links to it.
+name: Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [app/**, .github/workflows/android.yml]
+  pull_request:
+    paths: [app/**, .github/workflows/android.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  EXPO_NO_TELEMETRY: 1
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      new: ${{ steps.check.outputs.new }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -nE "s/^const version = '([0-9]+\.[0-9]+\.[0-9]+)';$/\1/p" app/app.config.ts)
+          test -n "$version"
+          published=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -qxF "v$version" <<< "$published"; then new=false; else new=true; fi
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+
+  apk:
+    needs: version
+    if: github.event_name != 'push' || needs.version.outputs.new == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - name: Build
+        working-directory: app/android
+        run: ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - name: Check permissions
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          aapt=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$aapt" dump badging "$apk" | grep -E "^package|dkVersion|uses-permission|native-code"
+          if "$aapt" dump permissions "$apk" | grep -E "INTERNET|BACKGROUND_LOCATION"; then exit 1; fi
+          mv "$apk" gogogauge.apk
+          ls -l gogogauge.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gogogauge-apk
+          path: app/gogogauge.apk
+
+  release:
+    if: github.ref == 'refs/heads/main' && needs.version.outputs.new == 'true'
+    needs: [version, apk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: gogogauge-apk
+      - name: Sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" && test -n "$KEYSTORE_PASSWORD"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/aapt2" dump badging gogogauge.apk | grep -F "versionName='${TAG#v}'"
+          base64 -d <<< "$KEYSTORE_BASE64" > "$RUNNER_TEMP/release.keystore"
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/release.keystore" --ks-pass env:KEYSTORE_PASSWORD gogogauge.apk
+          rm "$RUNNER_TEMP/release.keystore"
+          "$tools/apksigner" verify --print-certs gogogauge.apk | tee certs.txt
+          if grep -q "CN=Android Debug" certs.txt; then exit 1; fi
+          sha256sum gogogauge.apk | tee gogogauge.apk.sha256
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$TAG" gogogauge.apk gogogauge.apk.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes

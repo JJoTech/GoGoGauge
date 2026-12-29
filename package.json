@@ -1,0 +1,20 @@
+{
+  "name": "gogogauge",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "postinstall": "npm ci --prefix app",
+    "dev:app": "npm start --prefix app",
+    "dev:site": "vite site",
+    "check": "npm run typecheck --prefix app && npm test --prefix app && tsc -p site",
+    "build": "node scripts/build.mjs",
+    "preview": "npm run build && wrangler dev",
+    "deploy": "npm run check && npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "gogogauge",
+  "main": "scripts/worker.js",
+  "compatibility_date": "2026-12-01",
+  // The rest of jjotech.uk stays free for other sites. The zone needs a proxied DNS record for jjotech.uk.
+  "routes": [
+    { "pattern": "jjotech.uk/GoGoGauge*", "zone_name": "jjotech.uk" },
+    { "pattern": "jjotech.uk/gogogauge*", "zone_name": "jjotech.uk" }
+  ],
+  // Only jjotech.uk serves the site.
+  "workers_dev": false,
+  "preview_urls": false,
+  // The same path is in app/brand.json and site/public/_headers.
+  "assets": { "directory": "./dist", "base_path": "/GoGoGauge", "binding": "ASSETS", "not_found_handling": "404-page" }
+}

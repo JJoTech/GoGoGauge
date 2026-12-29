@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>__NAME__: a GPS speedometer without the tracking</title>
+    <meta name="description" content="Your speed from GPS in km/h, mph, knots or m/s. Download the Android app or install the web app, and use it offline. No tracking, no ads." />
+    <meta name="theme-color" content="#f9745f" />
+    <link rel="canonical" href="__URL__" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="backdrop" id="trails" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <nav>
+      <a class="logo" href="__BASE__/"><img src="/icon-192.png" alt="" width="34" height="34" />__NAME__</a>
+      <span><a href="#install">Install</a><a href="#looks">Themes</a><a href="#privacy">Privacy</a></span>
+    </nav>
+    <header class="hero">
+      <div class="pitch">
+        <h1>Your speed, nice and big</h1>
+        <p>A GPS speedometer you can read at a glance, in km/h, mph, knots or m/s. Download it once and it works offline.</p>
+        <div class="actions">
+          <a id="apk" class="button" href="https://github.com/JJoTech/GoGoGauge/releases/latest/download/gogogauge.apk">Download for Android</a>
+          <a class="button quiet" href="__BASE__/app/">Open the app</a>
+        </div>
+        <button id="add" class="link">Or install the web app</button>
+        <p class="steps" id="steps" role="status"></p>
+      </div>
+      <section class="speedo glass" aria-label="Speedometer">
+        <p class="signal" id="signal" role="status">Ready</p>
+        <p class="reading" id="reading" role="img"><span id="value"></span><span id="unit">km/h</span></p>
+        <div class="controls">
+          <button id="start" class="button start">Start</button>
+          <button id="toggle" class="toggle">km/h</button>
+        </div>
+        <p class="note" id="note"></p>
+      </section>
+    </header>
+    <main>
+      <section id="install" class="split glass">
+        <h2>On your home screen, no signal needed</h2>
+        <div>
+          <p>No app store and no account. The Android app can't connect to the internet at all. Open the web app once while you're online, and after that it only needs GPS.</p>
+          <dl id="guide"></dl>
+        </div>
+      </section>
+      <section id="looks" class="looks glass">
+        <h2>Pick a theme, then an animation</h2>
+        <p>Themes and animations are separate settings, so any pair works. The background moves faster as you do. Tap a theme to try it on this page.</p>
+        <div class="themes" id="themes" role="radiogroup" aria-label="Theme"></div>
+      </section>
+      <section id="privacy" class="split glass">
+        <h2>We don't know where you are</h2>
+        <div>
+          <p>__NAME__ asks for your location when you press Start. It turns GPS into a number on your screen, and that is all it does with it.</p>
+          <p>No tracking, no analytics, no cookies, no account and no ads. Everything is free. The app has a small tip button, and tipping unlocks nothing.</p>
+        </div>
+      </section>
+    </main>
+    <footer><span class="logo">__NAME__</span><span>Eyes on the road. Mount your device first.</span></footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
