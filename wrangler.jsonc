@@ -6,7 +6,9 @@
   // The rest of jjotech.uk stays free for other sites. The zone needs a proxied DNS record for jjotech.uk.
   "routes": [
     { "pattern": "jjotech.uk/GoGoGauge*", "zone_name": "jjotech.uk" },
-    { "pattern": "jjotech.uk/gogogauge*", "zone_name": "jjotech.uk" }
+    { "pattern": "jjotech.uk/gogogauge*", "zone_name": "jjotech.uk" },
+    // Without this, search engines get an error for robots.txt and can skip the whole domain.
+    { "pattern": "jjotech.uk/robots.txt", "zone_name": "jjotech.uk" }
   ],
   // Only jjotech.uk serves the site.
   "workers_dev": false,

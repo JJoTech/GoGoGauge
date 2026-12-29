@@ -30,9 +30,10 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .quiet { background: color-mix(in srgb, var(--ink) 12%, transparent); color: inherit; }
 
 nav { padding: 20px var(--pad) 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; }
-nav span { display: flex; gap: 22px; }
+nav span { display: flex; gap: 22px; margin-left: auto; }
 nav span a { line-height: 44px; text-decoration: none; }
 nav span a:hover { text-decoration: underline; }
+nav .github { display: inline-flex; min-height: 44px; text-decoration: none; align-items: center; gap: 7px; padding: 0 14px; border-radius: 22px; background: color-mix(in srgb, var(--ink) 12%, transparent); font-weight: 700; }
 .logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 21px; letter-spacing: -0.03em; text-decoration: none; }
 
 .hero { min-height: calc(100svh - 64px); padding: 32px var(--pad) 64px; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: space-between; gap: 48px; }
@@ -81,6 +82,11 @@ dd { margin: 0 0 14px; }
 footer { padding: 36px var(--pad); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
 .missing { min-height: 100vh; align-content: center; justify-items: start; }
 
+@media (max-width: 640px) {
+  nav { column-gap: 0; }
+  nav span { order: 1; width: 100%; }
+  nav .github { padding: 0 10px; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
