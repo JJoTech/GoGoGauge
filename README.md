@@ -63,3 +63,5 @@ GoGoGauge is free, and every feature is included. If you like it, you can [buy m
 ---
 
 Want to look under the bonnet? See [how it's built](docs/DEVELOPMENT.md).
+
+GoGoGauge is open source under the [MIT licence](LICENSE). Its fonts are based on Mona Sans and use the [SIL Open Font License](app/assets/fonts/OFL.txt).
