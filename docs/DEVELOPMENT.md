@@ -31,6 +31,8 @@ Location is only read while the app is on screen, and is never stored or sent. T
 
 ## Releasing the Android app
 
-Raise `version` in `app/app.config.ts` and merge. `.github/workflows/android.yml` then builds, signs and publishes the APK that the landing page links to. In the same `production` environment, add the secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`. Keep a copy of the key: without it, installed apps can't be updated.
+Raise `version` in `app/app.config.ts` and merge. `.github/workflows/android.yml` then builds, signs and publishes the APK that the landing page links to. In the same `production` environment, add the secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`. The key must be RSA, 2048 bits or more, because Google Play takes no other kind. Keep a copy of it: without it, installed apps can't be updated.
+
+The same workflow run also makes `gogogauge-play-v1.2.3`, a signed bundle (.aab) to upload in Play Console. It is built with `EXPO_PUBLIC_STORE=play`, which leaves out the tip button, because Google Play only allows its own billing for tips.
 
 The display name lives in `app/brand.json`. The app ID can't change after a release.

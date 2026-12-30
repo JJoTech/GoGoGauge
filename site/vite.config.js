@@ -24,7 +24,7 @@ const manifest = JSON.stringify({
 
 export default {
   base: `${path}/`,
-  build: { outDir: `${root}/dist`, emptyOutDir: true, assetsInlineLimit: 0, rollupOptions: { input: { main: `${root}/site/index.html`, missing: `${root}/site/404.html` } } },
+  build: { outDir: `${root}/dist`, emptyOutDir: true, assetsInlineLimit: 0, rollupOptions: { input: { main: `${root}/site/index.html`, missing: `${root}/site/404.html`, privacy: `${root}/site/privacy.html` } } },
   server: { fs: { allow: [root] } },
   plugins: [
     {

@@ -8,7 +8,7 @@ const background = '#f9745f';
 const appId = 'com.jjotech.gogogauge';
 
 // Android only updates to a higher number: 1.2.3 becomes 10203.
-const version = '1.0.0';
+const version = '1.0.1';
 const versionCode = version.split('.').reduce((code, part) => code * 100 + Number(part), 0);
 
 const config: ExpoConfig = {

@@ -82,6 +82,11 @@ dd { margin: 0 0 14px; }
 footer { padding: 36px var(--pad); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
 .missing { min-height: 100vh; align-content: center; justify-items: start; }
 
+.policy { max-width: 760px; margin: 0 auto; padding: 40px var(--pad) 80px; display: block; }
+.policy h1 { font-size: clamp(40px, 6vw, 64px); margin-bottom: 24px; }
+.policy h2 { margin: 40px 0 10px; font-size: 26px; }
+.policy p + p { margin-top: 12px; }
+
 @media (max-width: 640px) {
   nav { column-gap: 0; }
   nav span { order: 1; width: 100%; }

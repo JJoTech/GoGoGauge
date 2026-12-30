@@ -10,7 +10,6 @@ import { fade, isThemeName, THEMES } from './src/core/themes';
 import { convert, isUnit } from './src/core/units';
 import { Backdrop, Grain } from './src/ui/Backdrop';
 import { Background } from './src/ui/Background';
-import { CoffeeButton } from './src/ui/CoffeeButton';
 import { CogButton } from './src/ui/CogButton';
 import { FONT } from './src/ui/constants';
 import { useReducedMotion, useSaved, useSavedSettings, useSpeedometer } from './src/ui/hooks';
@@ -18,6 +17,12 @@ import { Message } from './src/ui/Message';
 import { Settings } from './src/ui/Settings';
 import { SpeedDisplay } from './src/ui/SpeedDisplay';
 import { UNIT_BUTTON, UnitButton } from './src/ui/UnitButton';
+
+// Google Play only allows its own billing for tips, so the button and its address are left out of that build.
+const CoffeeButton =
+  process.env.EXPO_PUBLIC_STORE === 'play'
+    ? null
+    : (require('./src/ui/CoffeeButton') as typeof import('./src/ui/CoffeeButton')).CoffeeButton;
 
 const FONTS = {
   [FONT.number]: require('./assets/fonts/GoGoNumber.ttf'),
@@ -119,7 +124,7 @@ function Screen() {
         <CogButton theme={theme} onPress={() => setSettingsOpen(true)} />
       </View>
       <View style={{ alignItems: wide ? 'flex-end' : 'center' }}>
-        <CoffeeButton theme={theme} />
+        {CoffeeButton && <CoffeeButton theme={theme} />}
         <UnitButton unit={unit} theme={theme} onChange={setUnit} />
       </View>
       <Settings

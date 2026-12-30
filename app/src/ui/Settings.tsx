@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import brand from '../../brand.json';
 import { ANIMATIONS, type Animation } from '../core/animations';
 import { installer } from '../core/install';
 import { fade, THEMES, type Theme } from '../core/themes';
@@ -10,6 +11,7 @@ import { FONT } from './constants';
 
 const TILE = { width: 104, height: 52 };
 const PREVIEW_PACE = 0.35;
+const PRIVACY = `${brand.site}${brand.path}/privacy`;
 
 interface Props {
   visible: boolean;
@@ -91,6 +93,12 @@ export function Settings(props: Props) {
           {reducedMotion && (
             <Text style={[styles.note, ink]}>Animations are off because your device is set to reduce motion.</Text>
           )}
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => void Linking.openURL(PRIVACY).catch(() => {})}
+            style={styles.link}>
+            <Text style={[styles.linkText, ink]}>Privacy policy</Text>
+          </Pressable>
         </ScrollView>
       </View>
     </Modal>
@@ -186,5 +194,7 @@ const styles = StyleSheet.create({
   },
   sample: { fontFamily: FONT.number, fontSize: 30 },
   name: { fontSize: 14 },
+  link: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: 24 },
+  linkText: { fontFamily: FONT.medium, fontSize: 14, textDecorationLine: 'underline', opacity: 0.8 },
   note: { fontFamily: FONT.medium, fontSize: 14, lineHeight: 20, paddingHorizontal: 24 },
 });
